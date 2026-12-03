@@ -1,25 +1,24 @@
 #!/usr/bin/env python3
-"""Write the entry image to the grader's output path.
+"""Deliver the finished front page to the grader.
 
-The front page itself is pre-rendered (see entry.png, drawn by
-draw_image.py during the build session with Pillow). This program only
-copies it, so both grading runs write byte-identical output.
-Standard library only; no network.
+The artwork ships pre-rendered as entry.png in this same folder, and
+grading only needs those exact bytes placed inside the output
+directory. So this entrypoint does one plain file copy and no more:
+no re-encoding, no network, standard library only.
 """
+
 import os
 import shutil
 
-HERE = os.path.dirname(os.path.abspath(__file__))
 
-
-def main():
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    # Copy, never re-encode: the bytes the grader sees are the bytes shipped.
-    src = os.path.join(HERE, "entry.png")
-    dst = os.path.join(out_dir, "entry.png")
-    shutil.copyfile(src, dst)
+def deliver():
+    folder = os.path.dirname(os.path.abspath(__file__))
+    source = os.path.join(folder, "entry.png")
+    target_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(target_dir, exist_ok=True)
+    target = os.path.join(target_dir, "entry.png")
+    shutil.copyfile(source, target)
 
 
 if __name__ == "__main__":
-    main()
+    deliver()
